@@ -12,32 +12,52 @@ class Lloyd:
 
 
     def initialize_cluster(self):
-        try:
-            if self.method_random_cluster == "Init_random":
-                centroids = []
+        if self.method_random_cluster == "Init_random":
+            centroids = []
                 
-                while len(centroids) < self.k_cluster:
-                    ind = QuadradoMedio()
-                    if ind in centroids:
-                        ind = QuadradoMedio()
-                    else:
-                        centroids.append(self.dados[ind])
+            while len(centroids) < self.k_cluster:
+                cen = self.dados[np.random.integers(0, len(self.dados)]
 
-                return centroids
+                if cen in centroids:
+                    cen = self.dados[np.random.integers(0, len(self.dados)]
+                else:
+                    centroids.append(cen)
+
+            return centroids
 
 
-            elif self.method_random_cluster == "Kmeans++":
-                centroids = []
+        elif self.method_random_cluster == "Kmeans++":
+            centroids = []
+            firstindex = np.random.integers(0, len(self.dados))
                 
-                # Pegando primeiro centroide como um X dos dados a partir da aleatorização uniforme
-                centroids.append(QuadradoMedio)
+            # Pegando primeiro centroide como um X dos dados a partir da aleatorização uniforme
+            centroids.append(self.dados[firstindex])
 
-                while len(centroids) < self.k_cluster:
-                    Distance_Squared = []
+            while len(centroids) < self.k_cluster:
+                Distance_Squared = []
+                # Para cada X devo computar a distância dele em relação ao centroide aleatorio
+                for x in self.dados:
+                    minDistance =  np.sqrt(np.sum((x - centroids[0])**2)) # Distância Euclidiana ao quadrado para cada ponto em relação ao primeiro centoride aleatório
                     for cen in centroids:
-                        for x in self.dados:
-                            Distance_Squared.append((x - cen)**4) # Distância Euclidiana ao quadrado para cada ponto em relação ao primeiro centoride aleatório
-                        
-                    centroids.append(self.dados[Distance_Squared.index(np.max(Distance_Squared)))] # Novo centroide será ponto dos dados em que possui maior distância em relação ao primeiro centroide
-        except:
-            print("Método de inicialização dos centroides não permitido.\n Métodos disponíveis: (Init_random, Kmeans++)")
+                        d = np.sqrt(np.sum((x - cen)**2))
+
+                        if d < minDistance:
+                            Distance_Squared.append(minDistance**2)
+
+                # Escolhendo o próximo centroide a partir da probabilidade proporcional de Distance_Squared
+                total = np.sum(Distance_Squared)
+                threshold = np.random.uniform(0, total)
+                cumulativo = 0
+                for i in range(len(self.dados)):
+                    cumulativo += Distance_Squared[i]
+                    if cumulativo >= threshold:
+                        centroids.append(self.dados[i])
+                        break
+                
+            return centroids
+
+
+    def fit(self):
+        for it in self.iterations:
+            
+
