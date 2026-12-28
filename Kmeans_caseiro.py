@@ -2,7 +2,7 @@
 import numpy as np
 
 
-class Lloyd:
+class Kmeans:
     def __init__(self, dados, k_cluster, iterations = 100, min_stop = np.exp(-10), method_random_cluster = "Init_random"):
         self.dados = dados
         self.k_cluster = k_cluster
