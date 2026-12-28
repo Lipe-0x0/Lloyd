@@ -11,8 +11,7 @@ class Lloyd:
         self.method_random_cluster = method_random_cluster
         self.centroids_ant = np.array([])
         self.centroids_post = np.array([])
-        self.dados_agrupados = np.zeros((len(self.dados), self.k_cluster)) # Array de tamanho N x k_cluster, onde armazenará os valores agrupados dos clusters
-
+        self.dados_agrupados = ""
 
     def initialize_cluster(self):
         # Zerando self.centroids caso ele já possua valores dentro
@@ -22,10 +21,9 @@ class Lloyd:
         
         # Método padrão de inicialização aleatória (pega valores quaisquer dentro conjunto de pontos)
         if self.method_random_cluster == "Init_random":
-                
-            while len(self.centroids_ant) < self.k_cluster:
-                self.centroids_ant = np.random.choice(self.dados, 3, replace = False)
-                self.centroids_post = np.random.choice(self.dados, 3, replace = False)
+
+            self.centroids_ant = np.random.choice(self.dados, self.k_cluster, replace = False)
+            self.centroids_post = self.centroids_ant
 
 
         # Método Kmeans++
@@ -44,7 +42,8 @@ class Lloyd:
                     for cen in self.centroids_ant:
                         d = (x - cen)**2
                         if d < minDistance:
-                            Distance_Squared = np.append(Distance_Squared, minDistance)
+                            minDistance = d        
+                    Distance_Squared = np.append(Distance_Squared, minDistance)
 
                 # Escolhendo o próximo centroide a partir da probabilidade proporcional de Distance_Squared
                 total = np.sum(Distance_Squared)
@@ -64,17 +63,35 @@ class Lloyd:
         for it in range(self.iterations):
                     
             # Atribuição dos dados em cada cluster
+            self.dados_agrupados = np.full((len(self.dados), self.k_cluster), np.nan) # Array de tamanho N x k_cluster, onde armazenará os valores agrupados dos clusters
+
             for pos, x in enumerate(self.dados):
-            Dist_min_index = np.argmin((np.array([x]) - self.centroids_post)**2) # Retorna índice em que X - Centroide é a menor distância
-            dados_agrupados[pos][Dist_min_index] = x
+                Dist_min_index = np.argmin((np.array([x]) - self.centroids_post)**2) # Retorna índice em que X - Centroide é a menor distância
+                self.dados_agrupados[pos][Dist_min_index] = x
+
+            # Alterar valores de cada cluster
+            for k in range(self.k_cluster):
+                for linha in range(self.dados_agrupados.shape0]):
+                    if self.dados_agrupados[linha][k] == 0:
+                        self.dados_agrupados[linha][k] = np.nan
 
             # Atualização dos centroids
             self.centroids_ant = self.centroids_post
-            self.centroids_post = np.mean(dados_agrupados, axis = 0)
+            self.centroids_post = np.nanmean(self.dados_agrupados, axis = 0)
                             
             # Função objetivo para J*{t+1} e J*{t}, afim de bater com o critério de parada: |J{t+1} - J{t}| < min_stop 
-            if np.sqrt((np.sqrt(np.sum(self.centrois_post**2)) - np.sqrt(np.sum(self.centroids_ant**2)))**2) > min_dist:
+            J_t = 0
+            J_t1 = 0
+
+            for k in range(self.k_cluster):
+                for linha in range(self.dados_agrupados.shape[0]):
+                    J_t += np.nansum((self.dados_agrupados[linha][k] - self.centroids_ant[k])**2)
+                    J_t1 += np.nansum((self.dados_agrupados[linha][k] - self.centroids_post[k])**2)
+            
+            if np.sqrt((J_t1 - J_t)**2) <= self.min_stop:
                 break
+        
+        return self.centroids_post, self.dados_agrupados
                 
 
             
