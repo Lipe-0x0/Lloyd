@@ -28,7 +28,7 @@ class Lloyd:
 
         # Método Kmeans++
         elif self.method_random_cluster == "Kmeans++":
-            firstindex = np.random.integers(0, len(self.dados))
+            firstindex = np.random.randint(0, len(self.dados))
                 
             # Pegando primeiro centroide como um X dos dados a partir da aleatorização uniforme
             self.centroids_ant = np.append(self.centroids_ant, self.dados[firstindex])
@@ -71,7 +71,7 @@ class Lloyd:
 
             # Alterar valores de cada cluster
             for k in range(self.k_cluster):
-                for linha in range(self.dados_agrupados.shape0]):
+                for linha in range(self.dados_agrupados.shape[0]):
                     if self.dados_agrupados[linha][k] == 0:
                         self.dados_agrupados[linha][k] = np.nan
 
